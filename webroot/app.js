@@ -17,25 +17,47 @@ function logAdd(s){
   el.scrollTop = el.scrollHeight;
 }
 
-/* ---- exec bridge: async callback form, with sync fallback ---- */
-var pending = null, pendingTimer = null, settledRun = false;
+/* ---- exec bridge: serialized queue, async callback form with sync fallback ---- */
+var Q = [], busy = false, cur = null;
 
-function finish(out, err, errno){
-  if (settledRun) return;
-  settledRun = true;
-  pending = null;
-  clearTimeout(pendingTimer);
+function logOut(out, err){
   out = (out === undefined || out === null) ? '' : String(out);
   err = (err === undefined || err === null) ? '' : String(err);
   if (out.trim() !== '') logAdd('out> ' + out.trim());
   if (err.trim() !== '') logAdd('err> ' + err.trim());
   if (out.trim() === '' && err.trim() === '') logAdd('(no output)');
-  if (typeof pending_done === 'function'){ var d = pending_done; pending_done = null; d(out, err, errno); }
 }
-var pending_done = null;
+
+function settle(job, out, err, errno){
+  if (job.done_) return;
+  job.done_ = true;
+  clearTimeout(job.timer);
+  logOut(out, err);
+  busy = false;
+  cur = null;
+  if (typeof job.done === 'function') job.done(out === undefined ? '' : String(out), err === undefined ? '' : String(err), errno);
+  setTimeout(pump, 0);
+}
+
+function pump(){
+  if (busy) return;
+  var job = Q.shift();
+  if (!job) return;
+  busy = true; cur = job;
+  logAdd('$ ' + (job.label || job.cmd));
+  var started = false;
+  try { ksu.exec(job.cmd, {cwd:'/'}, 'ksuCb'); started = true; } catch(e){}
+  job.timer = setTimeout(function(){
+    if (job.done_) return;
+    var o = '';
+    try { o = ksu.exec(job.cmd); } catch(e){ o = 'ERROR: ' + e; }
+    if (typeof o !== 'string') o = String(o);
+    settle(job, o, '', 0);
+  }, started ? 1200 : 0);
+}
 
 window.ksuCb = function(a, b, c){
-  if (!pending) return;
+  if (!cur || cur.done_) return;
   var errno = 0, out = '', err = '';
   if (arguments.length === 1 && typeof a === 'string'){
     try { var j = JSON.parse(a); errno = j[0]; out = j[1]; err = j[2]; }
@@ -43,24 +65,12 @@ window.ksuCb = function(a, b, c){
   } else {
     errno = a; out = b; err = c;
   }
-  finish(out, err, errno);
+  settle(cur, out, err, errno);
 };
 
 function run(cmd, label, done){
-  logAdd('$ ' + (label || cmd));
-  settledRun = false;
-  pending = true;
-  pending_done = done;
-  var started = false;
-  try { ksu.exec(cmd, {cwd:'/'}, 'ksuCb'); started = true; }
-  catch(e){}
-  pendingTimer = setTimeout(function(){
-    if (settledRun) return;
-    var o = '';
-    try { o = ksu.exec(cmd); } catch(e){ o = 'ERROR: ' + e; }
-    if (typeof o !== 'string') o = String(o);
-    finish(o, '', 0);
-  }, started ? 1500 : 0);
+  Q.push({cmd:cmd, label:label, done:done, done_:false, timer:null});
+  pump();
 }
 
 function gb(bytes){ return Math.round(bytes / 1073741824 * 10) / 10; }
@@ -81,7 +91,7 @@ function paint(){
   if (last.other > 0) dl += '  \u00b7  total ' + gb(z + last.other) + ' GB';
   if (last.orig > 0) dl += '  \u00b7  stock ' + gb(last.orig) + ' GB';
   det.textContent = dl;
-  var sel = Math.round((z + last.other) / 1073741824);
+  var sel = Math.round(z / 1073741824);
   ['b3','b4','b5'].forEach(function(id, i){
     var el = document.getElementById(id);
     if (el) el.className = (sel === i + 3) ? 'sel' : '';
@@ -134,18 +144,17 @@ function refresh(){
   });
 }
 
-function setSize(totalGB){
-  var btn = document.getElementById('b' + totalGB);
+function setSize(gbSize){
+  var btn = document.getElementById('b' + gbSize);
   if (btn) btn.className = 'busy';
   document.getElementById('state').textContent = T[lang].wait;
+  var target = Math.round(gbSize * 1073741824);
+  if (target < 268435456) target = 268435456;
   setTimeout(function(){
-    var other = last.other > 0 ? last.other : 1073741824;
-    var target = totalGB * 1073741824 - other;
-    if (target < 268435456) target = 268435456;
-    run(CTL + 'set ' + target, 'set ' + totalGB + ' GB', function(out, err, errno){
+    run(CTL + 'set ' + target, 'set ' + gbSize + ' GB', function(out, err, errno){
       var ok = out.indexOf('OK') === 0;
       if (btn) btn.className = ok ? 'sel' : '';
-      try { if (window.ksu && ksu.toast) ksu.toast(ok ? 'ZRAM ' + totalGB + ' GB' : (out.trim() || err.trim())); } catch(e){}
+      try { if (window.ksu && ksu.toast) ksu.toast(ok ? 'ZRAM ' + gbSize + ' GB' : (out.trim() || err.trim())); } catch(e){}
       refresh();
     });
   }, 80);

@@ -48,7 +48,7 @@ The module applies the size about 30 seconds after boot.
 
 Open the module in KernelSU Manager and tap the WebUI icon.
 
-- **3 / 4 / 5 GB** sets the total swap size. The module only manages one zram device; the total includes the other zram devices the ROM created.
+- **3 / 4 / 5 GB** sets the size of the zram device this module manages. Other zram devices the ROM created are left alone, so total swap ends up higher than the number you pick. The selected button follows the real size of that device.
 - **Swappiness** writes `/proc/sys/vm/swappiness` immediately.
 - **Reset to stock** restores the size and swappiness recorded the first time the module ran.
 - **Action button** prints a full diagnostic (devices, `/proc/swaps`, meminfo, swappiness, config files) without changing anything.
@@ -66,6 +66,7 @@ Open the module in KernelSU Manager and tap the WebUI icon.
 
 - WebUI `ksu.exec()` only reliably returns a single line on some builds, so `ctl.sh status` prints everything as one space-separated line. Do not add extra `echo`s to it.
 - The async `ksu.exec(cmd, opts, callbackName)` form throws on some managers (seen on xxKSU), so the WebUI tries it once and falls back to the synchronous call. The fallback is what does the work.
+- WebUI commands run one at a time through a queue, so a command's output is never shown against the next command.
 - `mkswap` and `swapon` come from toybox on Android.
 
 ## License

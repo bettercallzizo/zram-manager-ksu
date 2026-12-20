@@ -77,7 +77,7 @@ case "$1" in
   set)
     n="$2"
     case "$n" in ''|*[!0-9]*) echo FAIL-bad-size; exit 1 ;; esac
-    [ "$n" -lt 268435456 ] && { echo FAIL-too-small; exit 1; }
+    [ ${#n} -lt 9 ] && { echo FAIL-too-small; exit 1; }
     d=$(pick)
     [ -z "$d" ] && { echo FAIL-no-zram; exit 1; }
     record_orig "$d"
