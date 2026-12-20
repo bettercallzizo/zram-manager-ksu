@@ -2,7 +2,7 @@
 
 # ZRAM Manager
 
-A small root module for KernelSU, Magisk and APatch that sets the zram swap size at boot, plus a WebUI to check status and change it live.
+A small root module for KernelSU and Magisk that sets the zram swap size at boot, plus a WebUI to check status and change it live. APatch is compatible but untested.
 
 ## Links
 
@@ -26,7 +26,7 @@ This module sets the size you pick at boot and keeps it there, on any device who
 
 ## Requirements
 
-- Root: KernelSU (or a KSU fork), Magisk, or APatch
+- Root: KernelSU (or a KSU fork) or Magisk. The module format is compatible with APatch, but it is untested there.
 - A kernel with zram enabled
 - For the WebUI: a manager with a built-in WebUI (KernelSU and its forks), or [KsuWebUIStandalone](https://github.com/5ec1cff/KsuWebUIStandalone) on Magisk and APatch. Magisk has no WebUI button of its own, so without that app the boot script still runs but you cannot open the UI.
 
@@ -37,7 +37,7 @@ This module sets the size you pick at boot and keeps it there, on any device who
 | KernelSU | Yes | Tested |
 | xxKSU | Yes | Tested on a daily driver |
 | KernelSU Next / other KSU forks | Yes | Same module format and WebUI API |
-| Magisk | Partly | Boot script works. The WebUI needs [KsuWebUIStandalone](https://github.com/5ec1cff/KsuWebUIStandalone) because Magisk has no WebUI button. Not tested. |
+| Magisk | Yes | Boot script runs as-is. The WebUI needs [KsuWebUIStandalone](https://github.com/5ec1cff/KsuWebUIStandalone), since Magisk has no WebUI button of its own. |
 | APatch | Untested | Module format is compatible; the WebUI bridge is untested. |
 
 ## Install
