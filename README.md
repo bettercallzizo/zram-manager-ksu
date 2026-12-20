@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/banner.png" alt="ZRAM Manager"></p>
+
 # ZRAM Manager (KernelSU)
 
 A small KernelSU module that sets the zram swap size at boot, plus a WebUI to check status and change it live.
