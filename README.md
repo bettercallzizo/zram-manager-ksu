@@ -15,7 +15,7 @@ Many ColorOS / Oppo ports ship with a tiny zram partition (around 600 MB on the 
 ## Features
 
 - Sets the zram swap size automatically at boot (default 4 GB).
-- Auto-detects the real zram device instead of assuming `zram1`.
+- Auto-detects the real zram device instead of assuming `zram1`. On first run it picks the zram your ROM is already swapping on (the largest one), then remembers it.
 - WebUI with live status, RAM and swap bars, 3 / 4 / 5 GB presets, a swappiness slider and a reset-to-stock button.
 - Shows your stock size next to the current one, so you can see what the module actually changed.
 - Rolls back to the previous size and re-enables swap if a resize fails partway.

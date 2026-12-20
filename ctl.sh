@@ -6,26 +6,41 @@ DF=/data/adb/zram5gb.dev
 pick() {
   d=$(cat $DF 2>/dev/null)
   if [ -n "$d" ] && [ -e "/sys/block/$d/disksize" ]; then echo "$d"; return; fi
-  last=
+  # First run: prefer a zram the ROM already has swapped on, largest first.
+  best=; bestv=0
   for p in /sys/block/zram*; do
     [ -e "$p" ] || continue
-    last=${p##*/}
+    n=${p##*/}
+    is_swap "$n" || continue
+    v=$(cat "$p/disksize" 2>/dev/null)
+    case "$v" in ''|*[!0-9]*) v=0 ;; esac
+    m=$((v / 1048576))
+    if [ "$m" -gt "$bestv" ]; then bestv=$m; best=$n; fi
   done
-  [ -n "$last" ] && echo "$last" > $DF 2>/dev/null
-  echo "$last"
+  if [ -z "$best" ]; then
+    for p in /sys/block/zram*; do
+      [ -e "$p" ] || continue
+      best=${p##*/}
+    done
+  fi
+  [ -n "$best" ] && echo "$best" > $DF 2>/dev/null
+  echo "$best"
 }
 
 cur_size() { cat /sys/block/$1/disksize 2>/dev/null || echo 0; }
 
+# Only devices actually in /proc/swaps count, and summed in MB because shell
+# arithmetic here is 32-bit, so byte sums wrap.
 other_sum() {
   d=$1; o=0
   for p in /sys/block/zram*; do
     [ -e "$p" ] || continue
     n=${p##*/}
     [ "$n" = "$d" ] && continue
+    is_swap "$n" || continue
     v=$(cat "$p/disksize" 2>/dev/null)
     case "$v" in ''|*[!0-9]*) v=0 ;; esac
-    o=$((o + v))
+    o=$((o + v / 1048576))
   done
   echo "$o"
 }
@@ -35,7 +50,7 @@ record_orig() {
   echo "$(cur_size $1) $(cat /proc/sys/vm/swappiness 2>/dev/null || echo 60)" > $OF
 }
 
-is_swap() { grep -q "/dev/block/$1 " /proc/swaps 2>/dev/null; }
+is_swap() { grep -q "/$1 " /proc/swaps 2>/dev/null; }
 
 resize() {
   d=$1; n=$2
@@ -44,7 +59,7 @@ resize() {
   if is_swap "$d"; then swapoff /dev/block/$d 2>/dev/null; fi
   echo 1 > /sys/block/$d/reset 2>/dev/null
   if ! echo "$n" > /sys/block/$d/disksize 2>/dev/null; then
-    if [ "$old" -gt 0 ]; then
+    if [ "$old" != "0" ]; then
       echo "$old" > /sys/block/$d/disksize 2>/dev/null
       mkswap /dev/block/$d >/dev/null 2>&1
       swapon /dev/block/$d 2>/dev/null
@@ -102,7 +117,7 @@ case "$1" in
       osw=$(cut -d' ' -f2 $OF)
     fi
     case "$os" in ''|*[!0-9]*) os=0 ;; esac
-    [ "$os" -lt 268435456 ] && os=1073741824
+    [ ${#os} -lt 9 ] && os=1073741824
     resize "$d" "$os" || exit 1
     rm -f $TF
     case "$osw" in ''|*[!0-9]*) osw=60 ;; esac

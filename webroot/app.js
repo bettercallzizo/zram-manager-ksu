@@ -136,7 +136,7 @@ function refresh(){
     last.st = num(f[6]);
     last.sf = num(f[7]);
     last.sw = num(f[8]);
-    last.other = num(f[9]);
+    last.other = num(f[9]) * 1048576;   /* status reports other zram in MB */
     last.orig = num(f[10]);
     last.seen = true;
     if (f.length < 9) { last.zram1 = -1; }
