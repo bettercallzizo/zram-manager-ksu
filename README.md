@@ -1,0 +1,73 @@
+# ZRAM Manager (KernelSU)
+
+A small KernelSU module that sets the zram swap size at boot, plus a WebUI to check status and change it live.
+
+## Links
+
+- Telegram channel: https://t.me/bettercallzizo
+
+## Why
+
+Many ColorOS / Oppo ports ship with a tiny zram partition (around 600 MB on the device this was built for). It fills up quickly, and once it does the system starts killing background apps, so notifications stop arriving. Raising zram to 4 GB fixed that.
+
+## Features
+
+- Sets the zram swap size automatically at boot (default 4 GB).
+- Auto-detects the real zram device instead of assuming `zram1`.
+- WebUI with live status, RAM and swap bars, 3 / 4 / 5 GB presets, a swappiness slider and a reset-to-stock button.
+- Shows your stock size next to the current one, so you can see what the module actually changed.
+- Rolls back to the previous size and re-enables swap if a resize fails partway.
+- Read-only diagnostic report through the module's Action button. Nothing is changed by it.
+- English and Arabic UI.
+
+## Requirements
+
+- KernelSU or a KernelSU fork with WebUI support
+- Root
+- A kernel with zram enabled
+
+## Compatibility
+
+| Root solution | Works | Notes |
+| --- | --- | --- |
+| KernelSU | Yes | Tested |
+| xxKSU | Yes | Tested on a daily driver |
+| KernelSU Next / other KSU forks | Yes | Same module format and WebUI API |
+| Magisk | Partly | Boot script works. The WebUI needs [KsuWebUIStandalone](https://github.com/5ec1cff/KsuWebUIStandalone) because Magisk has no WebUI button. Not tested. |
+| APatch | Untested | Module format is compatible; the WebUI bridge is untested. |
+
+## Install
+
+1. Download the release zip.
+2. KernelSU Manager -> Modules -> Install from storage.
+3. Reboot.
+
+The module applies the size about 30 seconds after boot.
+
+## Usage
+
+Open the module in KernelSU Manager and tap the WebUI icon.
+
+- **3 / 4 / 5 GB** sets the total swap size. The module only manages one zram device; the total includes the other zram devices the ROM created.
+- **Swappiness** writes `/proc/sys/vm/swappiness` immediately.
+- **Reset to stock** restores the size and swappiness recorded the first time the module ran.
+- **Action button** prints a full diagnostic (devices, `/proc/swaps`, meminfo, swappiness, config files) without changing anything.
+
+## Files it writes
+
+| Path | Purpose |
+| --- | --- |
+| `/data/adb/zram5gb.size` | Target size in bytes, applied at boot |
+| `/data/adb/zram5gb.orig` | Original size and swappiness, used by Reset |
+| `/data/adb/zram5gb.dev` | Detected zram device name |
+| `/data/local/tmp/zram5gb.log` | Boot log from `service.sh` |
+
+## Notes
+
+- WebUI `ksu.exec()` only reliably returns a single line on some builds, so `ctl.sh status` prints everything as one space-separated line. Do not add extra `echo`s to it.
+- The async `ksu.exec(cmd, opts, callbackName)` form throws on some managers (seen on xxKSU), so the WebUI tries it once and falls back to the synchronous call. The fallback is what does the work.
+- `mkswap` and `swapon` come from toybox on Android.
+
+## License
+
+MIT

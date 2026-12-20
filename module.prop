@@ -1,0 +1,6 @@
+id=zram5gb
+name=ZRAM
+version=4.3
+versionCode=23
+author=Zeyad S Mostafa
+description=Sets zram1 swap size at boot (default 4GB, total 5GB). Open the module UI to see status and change the size.
