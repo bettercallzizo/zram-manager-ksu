@@ -10,7 +10,9 @@ A small root module for KernelSU, Magisk and APatch that sets the zram swap size
 
 ## Why
 
-Many ColorOS / Oppo ports ship with a tiny zram partition (around 600 MB on the device this was built for). It fills up quickly, and once it does the system starts killing background apps, so notifications stop arriving. Raising zram to 4 GB fixed that.
+Most Android builds already use zram, but the size is often far too small. A ROM or port can leave it at a few hundred MB, and once swap fills up the kernel starts killing background apps: notifications stop arriving, and apps reload every time you switch back to them. A bigger zram gives the kernel room to keep more apps alive in RAM, which matters most on 4-8 GB devices.
+
+This module sets the size you pick at boot and keeps it there, on any device whose kernel has zram. It does not care which ROM, phone or root solution you run.
 
 ## Features
 
