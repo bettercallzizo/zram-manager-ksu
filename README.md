@@ -40,7 +40,7 @@ Many ColorOS / Oppo ports ship with a tiny zram partition (around 600 MB on the 
 
 ## Install
 
-1. Download the release zip.
+1. Download the [latest release](https://github.com/bettercallzizo/zram-manager-ksu/releases/latest/download/zram-manager-ksu.zip).
 2. KernelSU Manager -> Modules -> Install from storage.
 3. Reboot.
 
