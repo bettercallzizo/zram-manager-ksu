@@ -1,8 +1,8 @@
 <p align="center"><img src="docs/banner.png" alt="ZRAM Manager"></p>
 
-# ZRAM Manager (KernelSU)
+# ZRAM Manager
 
-A small KernelSU module that sets the zram swap size at boot, plus a WebUI to check status and change it live.
+A small root module for KernelSU, Magisk and APatch that sets the zram swap size at boot, plus a WebUI to check status and change it live.
 
 ## Links
 
@@ -24,9 +24,9 @@ Many ColorOS / Oppo ports ship with a tiny zram partition (around 600 MB on the 
 
 ## Requirements
 
-- KernelSU or a KernelSU fork with WebUI support
-- Root
+- Root: KernelSU (or a KSU fork), Magisk, or APatch
 - A kernel with zram enabled
+- For the WebUI: a manager with a built-in WebUI (KernelSU and its forks), or [KsuWebUIStandalone](https://github.com/5ec1cff/KsuWebUIStandalone) on Magisk and APatch. Magisk has no WebUI button of its own, so without that app the boot script still runs but you cannot open the UI.
 
 ## Compatibility
 
@@ -41,14 +41,14 @@ Many ColorOS / Oppo ports ship with a tiny zram partition (around 600 MB on the 
 ## Install
 
 1. Download the [latest release](https://github.com/bettercallzizo/zram-manager-ksu/releases/latest/download/zram-manager-ksu.zip).
-2. KernelSU Manager -> Modules -> Install from storage.
+2. KernelSU Manager -> Modules -> Install from storage. On Magisk: Magisk app -> Modules -> Install from storage.
 3. Reboot.
 
 The module applies the size about 30 seconds after boot.
 
 ## Usage
 
-Open the module in KernelSU Manager and tap the WebUI icon.
+In KernelSU Manager, open the module and tap the WebUI icon. On Magisk, open the module from KsuWebUIStandalone.
 
 - **3 / 4 / 5 GB** sets the size of the zram device this module manages. Other zram devices the ROM created are left alone, so total swap ends up higher than the number you pick. The selected button follows the real size of that device.
 - **Swappiness** writes `/proc/sys/vm/swappiness` immediately.
